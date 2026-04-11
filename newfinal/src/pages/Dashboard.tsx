@@ -158,99 +158,102 @@ const Dashboard = () => {
           <Stat label="Rejected" value={rejected} icon={XCircle} />
         </div>
 
-        {/* ACCEPTANCE RATE PIE CHART */}
-        <Card>
-          <CardHeader>
-            <CardTitle>My Acceptance Rate: {acceptanceRate}%</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={clientPieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {clientPieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {/* PIE CHART AND DOCUMENTS LIST - FLEX LAYOUT */}
+        <div className="flex gap-6">
+          {/* ACCEPTANCE RATE PIE CHART */}
+          <Card className="flex-1">
+            <CardHeader>
+              <CardTitle>My Acceptance Rate: {acceptanceRate}%</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={clientPieData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) =>
+                      `${name} ${(percent * 100).toFixed(0)}%`
+                    }
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {clientPieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
 
-        {/* LIST */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Documents</CardTitle>
-          </CardHeader>
+          {/* LIST */}
+          <Card className="flex-1">
+            <CardHeader>
+              <CardTitle>Documents</CardTitle>
+            </CardHeader>
 
-          <CardContent className="max-h-96 overflow-y-auto">
-            {myDocs.length === 0 ? (
-              <p>No documents</p>
-            ) : (
-              myDocs.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="flex justify-between items-center p-3 border rounded mb-2"
-                >
-                  <div>
-                    <p>{doc.title}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {doc.submittedAt
-                        ? format(new Date(doc.submittedAt), "MMM d")
-                        : "No date"}
-                    </p>
+            <CardContent className="max-h-96 overflow-y-auto">
+              {myDocs.length === 0 ? (
+                <p>No documents</p>
+              ) : (
+                myDocs.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex justify-between items-center p-3 border rounded mb-2"
+                  >
+                    <div>
+                      <p>{doc.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {doc.submittedAt
+                          ? format(new Date(doc.submittedAt), "MMM d")
+                          : "No date"}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={doc.status} />
+
+                      {/* ✅ ADMIN BUTTONS */}
+                      {user?.role === "admin" && doc.status === "pending" && (
+                        <>
+                          <Button
+                            onClick={async () => {
+                              await changeStatus({
+                                id: doc.id,
+                                status: "approved",
+                              });
+                              fetchDocs();
+                            }}
+                          >
+                            Approve
+                          </Button>
+
+                          <Button
+                            variant="destructive"
+                            onClick={async () => {
+                              await changeStatus({
+                                id: doc.id,
+                                status: "rejected",
+                              });
+                              fetchDocs();
+                            }}
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={doc.status} />
-
-                    {/* ✅ ADMIN BUTTONS */}
-                    {user?.role === "admin" && doc.status === "pending" && (
-                      <>
-                        <Button
-                          onClick={async () => {
-                            await changeStatus({
-                              id: doc.id,
-                              status: "approved",
-                            });
-                            fetchDocs();
-                          }}
-                        >
-                          Approve
-                        </Button>
-
-                        <Button
-                          variant="destructive"
-                          onClick={async () => {
-                            await changeStatus({
-                              id: doc.id,
-                              status: "rejected",
-                            });
-                            fetchDocs();
-                          }}
-                        >
-                          Reject
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </AppLayout>
   );

@@ -75,87 +75,90 @@ const AdminDashboard = () => {
           <Stat label="Rejected" value={rejected} />
         </div>
 
-        {/* PIE CHART */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Request Status Overview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {/* PIE CHART AND REQUESTS LIST - FLEX LAYOUT */}
+        <div className="flex gap-6">
+          {/* PIE CHART */}
+          <Card className="flex-1">
+            <CardHeader>
+              <CardTitle>Request Status Overview</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) =>
+                      `${name} ${(percent * 100).toFixed(0)}%`
+                    }
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
 
-        {/* LIST */}
-        <Card>
-          <CardHeader>
-            <CardTitle>All Requests</CardTitle>
-          </CardHeader>
+          {/* LIST */}
+          <Card className="flex-1">
+            <CardHeader>
+              <CardTitle>All Requests</CardTitle>
+            </CardHeader>
 
-          <CardContent className="max-h-96 overflow-y-auto">
-            {documents.length === 0 ? (
-              <p>No documents</p>
-            ) : (
-              documents.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="flex justify-between items-center p-3 border rounded mb-2"
-                >
-                  <div>
-                    <p className="font-medium">{doc.title}</p>
-                    <p className="text-sm text-gray-500">
-                      by {doc.uploaded_by}
-                    </p>
+            <CardContent className="max-h-96 overflow-y-auto">
+              {documents.length === 0 ? (
+                <p>No documents</p>
+              ) : (
+                documents.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex justify-between items-center p-3 border rounded mb-2"
+                  >
+                    <div>
+                      <p className="font-medium">{doc.title}</p>
+                      <p className="text-sm text-gray-500">
+                        by {doc.uploaded_by}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <StatusBadge status={doc.status} />
+
+                      {/* 🔥 BUTTONS - Only show for pending requests */}
+                      {doc.status === "pending" && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => handleStatus(doc.id, "Approved")}
+                          >
+                            Approve
+                          </Button>
+
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleStatus(doc.id, "Rejected")}
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   </div>
-
-                  <div className="flex items-center gap-3">
-                    <StatusBadge status={doc.status} />
-
-                    {/* 🔥 BUTTONS - Only show for pending requests */}
-                    {doc.status === "pending" && (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={() => handleStatus(doc.id, "Approved")}
-                        >
-                          Approve
-                        </Button>
-
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleStatus(doc.id, "Rejected")}
-                        >
-                          Reject
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </AppLayout>
   );
