@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import DocumentDetail from "./pages/DocumentDetail";
 import NotFound from "./pages/NotFound";
+import Newlogin from "./pages/Newlogin";
 
 const queryClient = new QueryClient();
 
@@ -33,9 +34,8 @@ const App = () => (
 
         <BrowserRouter>
           <Routes>
-
             {/* LOGIN */}
-            <Route path="/" element={<Login />} />
+            <Route path="/" element={<Newlogin />} />
 
             {/* CLIENT DASHBOARD */}
             <Route
@@ -49,13 +49,13 @@ const App = () => (
 
             {/* ADMIN DASHBOARD (for now same component) */}
             <Route
-  path="/admin"
-  element={
-    <ProtectedRoute>
-      <AdminDashboard />
-    </ProtectedRoute>
-  }
-/>
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
             {/* DOCUMENT DETAIL */}
             <Route
@@ -69,10 +69,8 @@ const App = () => (
 
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
-
           </Routes>
         </BrowserRouter>
-
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
