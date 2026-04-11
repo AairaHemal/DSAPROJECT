@@ -4,20 +4,10 @@ import { useAuth } from "@/lib/auth";
 import { login } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileCheck, Shield, User } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 
-const Login = () => {
+const Newlogin = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +38,6 @@ const Login = () => {
     try {
       const res = await login(email, password);
 
-      // ✅ SAFE RESPONSE HANDLING
       if (!res || !res.name || !res.role) {
         throw new Error("Invalid server response");
       }
@@ -71,10 +60,8 @@ const Login = () => {
       };
 
       setUser(userData);
-
       toast.success("Logged in successfully!");
 
-      // 🔥 ROLE BASED ROUTING (IMPORTANT)
       if (actualRole === "admin") {
         navigate("/admin");
       } else {
@@ -92,17 +79,15 @@ const Login = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen flex items-center justify-center bg-gray-900"
+      className="min-h-screen flex items-center justify-center bg-slate-950"
     >
-      <div className="relative w-[900px] h-[520px] flex rounded-2xl overflow-hidden shadow-2xl">
-        {/* 🔥 SLIDING PANEL */}
+      <div className="relative w-[900px] h-[520px] flex rounded-2xl overflow-hidden shadow-2xl bg-slate-900">
         <motion.div
           animate={{ x: activeTab === "admin" ? "100%" : "0%" }}
           transition={{ duration: 0.5 }}
-          className="absolute top-0 left-0 w-1/2 h-full bg-indigo-600 z-10"
+          className="absolute top-0 left-0 w-1/2 h-full bg-indigo-600/90 z-10"
         />
 
-        {/* ================= CLIENT SIDE ================= */}
         <div className="w-1/2 flex items-center justify-center z-20 p-6">
           {activeTab === "client" ? (
             <motion.div
@@ -110,17 +95,16 @@ const Login = () => {
               animate={{ opacity: 1, x: 0 }}
               className="w-full max-w-sm space-y-4"
             >
-              <h2 className="text-2xl text-white font-bold text-center">
+              <h2 className="text-3xl font-bold text-white text-center">
                 Client {mode === "login" ? "Login" : "Signup"}
               </h2>
 
-              {/* TOGGLE LOGIN / SIGNUP */}
-              <div className="flex bg-white/10 rounded-lg p-1">
+              <div className="flex rounded-2xl bg-white/10 p-1">
                 <button
                   type="button"
                   onClick={() => setMode("login")}
-                  className={`w-1/2 py-2 rounded ${
-                    mode === "login" ? "bg-white text-black" : "text-white"
+                  className={`w-1/2 py-2 rounded-2xl transition ${
+                    mode === "login" ? "bg-white text-slate-900" : "text-white"
                   }`}
                 >
                   Login
@@ -128,15 +112,15 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setMode("signup")}
-                  className={`w-1/2 py-2 rounded ${
-                    mode === "signup" ? "bg-white text-black" : "text-white"
+                  className={`w-1/2 py-2 rounded-2xl transition ${
+                    mode === "signup" ? "bg-white text-slate-900" : "text-white"
                   }`}
                 >
                   Signup
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === "signup" && (
                   <Input
                     placeholder="Full Name"
@@ -169,7 +153,7 @@ const Login = () => {
             </motion.div>
           ) : (
             <div className="text-center text-white">
-              <h2 className="text-xl mb-4">Client</h2>
+              <h2 className="text-2xl font-semibold mb-4">Client</h2>
               <Button onClick={() => setActiveTab("client")}>
                 Go to Client Login
               </Button>
@@ -177,7 +161,6 @@ const Login = () => {
           )}
         </div>
 
-        {/* ================= ADMIN SIDE ================= */}
         <div className="w-1/2 flex items-center justify-center z-20 p-6">
           {activeTab === "admin" ? (
             <motion.div
@@ -185,11 +168,11 @@ const Login = () => {
               animate={{ opacity: 1, x: 0 }}
               className="w-full max-w-sm space-y-4"
             >
-              <h2 className="text-2xl text-white font-bold text-center">
+              <h2 className="text-3xl font-bold text-white text-center">
                 Admin Login
               </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <Input
                   type="email"
                   placeholder="Admin Email"
@@ -213,7 +196,7 @@ const Login = () => {
             </motion.div>
           ) : (
             <div className="text-center text-white">
-              <h2 className="text-xl mb-4">Admin</h2>
+              <h2 className="text-2xl font-semibold mb-4">Admin</h2>
               <Button onClick={() => setActiveTab("admin")}>
                 Go to Admin Login
               </Button>
@@ -225,4 +208,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default Newlogin;

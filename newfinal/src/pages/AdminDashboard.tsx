@@ -66,7 +66,7 @@ const AdminDashboard = () => {
             <CardTitle>All Requests</CardTitle>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="max-h-96 overflow-y-auto">
             {documents.length === 0 ? (
               <p>No documents</p>
             ) : (

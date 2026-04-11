@@ -4,7 +4,13 @@ import { getDocuments, uploadDocument, changeStatus } from "@/lib/api";
 import AppLayout from "@/components/AppLayout";
 import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,7 +99,6 @@ const Dashboard = () => {
   return (
     <AppLayout>
       <div className="space-y-6">
-
         {/* HEADER */}
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold">My Documents</h1>
@@ -140,7 +145,7 @@ const Dashboard = () => {
             <CardTitle>Documents</CardTitle>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="max-h-96 overflow-y-auto">
             {myDocs.length === 0 ? (
               <p>No documents</p>
             ) : (
@@ -196,7 +201,6 @@ const Dashboard = () => {
             )}
           </CardContent>
         </Card>
-
       </div>
     </AppLayout>
   );
