@@ -47,6 +47,17 @@ const Login = () => {
         throw new Error("Invalid server response");
       }
 
+      const expectedRole = activeTab === "admin" ? "admin" : "client";
+      const actualRole = res.role.toLowerCase();
+
+      if (actualRole !== expectedRole) {
+        throw new Error(
+          activeTab === "admin"
+            ? "Admin login requires admin credentials"
+            : "Client login requires client credentials"
+        );
+      }
+
       const userData = {
         name: res.name,
         email,
@@ -58,7 +69,7 @@ const Login = () => {
       toast.success("Logged in successfully!");
 
       // 🔥 ROLE BASED ROUTING (IMPORTANT)
-      if (res.role.toLowerCase() === "admin") {
+      if (actualRole === "admin") {
         navigate("/admin");
       } else {
         navigate("/dashboard");

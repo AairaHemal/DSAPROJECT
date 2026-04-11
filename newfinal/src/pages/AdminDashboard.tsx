@@ -51,7 +51,6 @@ const AdminDashboard = () => {
   return (
     <AppLayout>
       <div className="space-y-6">
-
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
 
         {/* STATS */}
@@ -86,28 +85,31 @@ const AdminDashboard = () => {
                   <div className="flex items-center gap-3">
                     <StatusBadge status={doc.status} />
 
-                    {/* 🔥 BUTTONS */}
-                    <Button
-                      size="sm"
-                      onClick={() => handleStatus(doc.id, "Approved")}
-                    >
-                      Approve
-                    </Button>
+                    {/* 🔥 BUTTONS - Only show for pending requests */}
+                    {doc.status === "pending" && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => handleStatus(doc.id, "Approved")}
+                        >
+                          Approve
+                        </Button>
 
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleStatus(doc.id, "Rejected")}
-                    >
-                      Reject
-                    </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleStatus(doc.id, "Rejected")}
+                        >
+                          Reject
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))
             )}
           </CardContent>
         </Card>
-
       </div>
     </AppLayout>
   );

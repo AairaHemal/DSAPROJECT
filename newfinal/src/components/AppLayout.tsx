@@ -1,10 +1,14 @@
 import React from "react";
+import AppHeader from "./AppHeader";
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="min-h-screen bg-background p-4">
-      {children}
-    </div>
+    <>
+      <AppHeader />
+      <div className="min-h-screen bg-background p-4">
+        <div className="container max-w-7xl">{children}</div>
+      </div>
+    </>
   );
 };
 
