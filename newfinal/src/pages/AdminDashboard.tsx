@@ -4,6 +4,14 @@ import AppLayout from "@/components/AppLayout";
 import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Legend,
+  Tooltip,
+} from "recharts";
 
 const AdminDashboard = () => {
   const [documents, setDocuments] = useState<any[]>([]);
@@ -48,6 +56,13 @@ const AdminDashboard = () => {
   const approved = documents.filter((d) => d.status === "approved").length;
   const rejected = documents.filter((d) => d.status === "rejected").length;
 
+  // ✅ PIE CHART DATA
+  const pieData = [
+    { name: "Approved", value: approved, color: "#10b981" },
+    { name: "Rejected", value: rejected, color: "#ef4444" },
+    { name: "Pending", value: pending, color: "#f59e0b" },
+  ];
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -59,6 +74,37 @@ const AdminDashboard = () => {
           <Stat label="Approved" value={approved} />
           <Stat label="Rejected" value={rejected} />
         </div>
+
+        {/* PIE CHART */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Request Status Overview</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) =>
+                    `${name} ${(percent * 100).toFixed(0)}%`
+                  }
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
 
         {/* LIST */}
         <Card>

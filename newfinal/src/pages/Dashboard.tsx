@@ -16,6 +16,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus, Clock, CheckCircle2, XCircle } from "lucide-react";
 import { format } from "date-fns";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Legend,
+  Tooltip,
+} from "recharts";
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -96,6 +104,17 @@ const Dashboard = () => {
   const approved = myDocs.filter((d) => d.status === "approved").length;
   const rejected = myDocs.filter((d) => d.status === "rejected").length;
 
+  // ✅ PIE CHART DATA - Acceptance Rate
+  const totalProcessed = approved + rejected;
+  const acceptanceRate =
+    totalProcessed > 0 ? Math.round((approved / totalProcessed) * 100) : 0;
+
+  const clientPieData = [
+    { name: "Approved", value: approved, color: "#10b981" },
+    { name: "Rejected", value: rejected, color: "#ef4444" },
+    { name: "Pending", value: pending, color: "#f59e0b" },
+  ];
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -138,6 +157,37 @@ const Dashboard = () => {
           <Stat label="Approved" value={approved} icon={CheckCircle2} />
           <Stat label="Rejected" value={rejected} icon={XCircle} />
         </div>
+
+        {/* ACCEPTANCE RATE PIE CHART */}
+        <Card>
+          <CardHeader>
+            <CardTitle>My Acceptance Rate: {acceptanceRate}%</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={clientPieData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) =>
+                    `${name} ${(percent * 100).toFixed(0)}%`
+                  }
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {clientPieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
 
         {/* LIST */}
         <Card>
