@@ -30,19 +30,59 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (mode === "signup") {
-      toast.success("Signup not connected to backend yet!");
-      setMode("login");
-      return;
-    }
-
     setLoading(true);
 
     try {
+      // ─────────── SIGNUP ───────────
+      if (mode === "signup") {
+        if (!name.trim()) {
+          toast.error("Please enter your full name");
+          setLoading(false);
+          return;
+        }
+
+        const res = await fetch("http://localhost:5000/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        });
+
+        if (res.status === 409) {
+          toast.error("Email already registered. Please login.");
+          setLoading(false);
+          return;
+        }
+
+        if (res.status === 400) {
+          const msg = await res.text();
+          toast.error(msg || "Signup failed");
+          setLoading(false);
+          return;
+        }
+
+        if (!res.ok) {
+          toast.error("Signup failed. Try again.");
+          setLoading(false);
+          return;
+        }
+
+        const data = await res.json();
+
+        const userData = {
+          name: data.name,
+          email,
+          role: data.role,
+        };
+
+        setUser(userData);
+        toast.success("Account created! Welcome, " + data.name);
+        navigate("/dashboard");
+        return;
+      }
+
+      // ─────────── LOGIN ───────────
       const res = await login(email, password);
 
-      // ✅ SAFE RESPONSE HANDLING
       if (!res || !res.name || !res.role) {
         throw new Error("Invalid server response");
       }
@@ -65,19 +105,17 @@ const Login = () => {
       };
 
       setUser(userData);
-
       toast.success("Logged in successfully!");
 
-      // 🔥 ROLE BASED ROUTING (IMPORTANT)
       if (actualRole === "admin") {
         navigate("/admin");
       } else {
         navigate("/dashboard");
       }
 
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast.error("Invalid credentials");
+      toast.error(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -123,7 +161,7 @@ const Login = () => {
                   ? "Admin access only"
                   : mode === "login"
                   ? "Login to your account"
-                  : "Signup to get started"}
+                  : "Fill in your details to get started"}
               </CardDescription>
             </CardHeader>
 
@@ -143,7 +181,7 @@ const Login = () => {
                     <button
                       type="button"
                       onClick={() => setMode("login")}
-                      className={`w-1/2 py-2 rounded-md ${
+                      className={`w-1/2 py-2 rounded-md transition-colors ${
                         mode === "login" ? "bg-indigo-600 text-white" : "text-gray-400"
                       }`}
                     >
@@ -152,7 +190,7 @@ const Login = () => {
                     <button
                       type="button"
                       onClick={() => setMode("signup")}
-                      className={`w-1/2 py-2 rounded-md ${
+                      className={`w-1/2 py-2 rounded-md transition-colors ${
                         mode === "signup" ? "bg-indigo-600 text-white" : "text-gray-400"
                       }`}
                     >
@@ -168,7 +206,9 @@ const Login = () => {
                       <Input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="bg-white/10 text-white"
+                        placeholder="John Doe"
+                        className="bg-white/10 text-white placeholder:text-gray-500"
+                        required
                       />
                     </div>
                   )}
@@ -179,7 +219,8 @@ const Login = () => {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="bg-white/10 text-white"
+                      placeholder="you@example.com"
+                      className="bg-white/10 text-white placeholder:text-gray-500"
                       required
                     />
                   </div>
@@ -190,13 +231,18 @@ const Login = () => {
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="bg-white/10 text-white"
+                      placeholder="••••••••"
+                      className="bg-white/10 text-white placeholder:text-gray-500"
                       required
                     />
                   </div>
 
                   <Button className="w-full" disabled={loading}>
-                    {loading ? "Loading..." : "Login"}
+                    {loading
+                      ? "Please wait..."
+                      : mode === "signup"
+                      ? "Create Account"
+                      : "Login"}
                   </Button>
                 </form>
               </Tabs>

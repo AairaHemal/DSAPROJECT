@@ -1,6 +1,6 @@
 const API_BASE = "http://127.0.0.1:5000";
 
-// ✅ COMMON FETCH HANDLER (NEW - IMPORTANT)
+// ✅ COMMON FETCH HANDLER
 async function handleResponse(res: Response) {
   if (!res.ok) {
     const text = await res.text();
@@ -20,12 +20,19 @@ async function handleResponse(res: Response) {
 export async function login(email: string, password: string) {
   const res = await fetch(`${API_BASE}/login`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
+  return handleResponse(res);
+}
 
+// ✅ SIGNUP — fixed to use API_BASE and handleResponse
+export async function signup(name: string, email: string, password: string) {
+  const res = await fetch(`${API_BASE}/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
   return handleResponse(res);
 }
 
@@ -44,21 +51,14 @@ export async function uploadDocument(data: {
 }) {
   const res = await fetch(`${API_BASE}/upload`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-
   return handleResponse(res);
 }
 
-// ✅ CHANGE STATUS
-export async function changeStatus(data: {
-  id: number;
-  status: string;
-}) {
-  // ✅ FORCE LOWERCASE (FINAL FIX)
+// ✅ CHANGE STATUS — fixed to use API_BASE
+export async function changeStatus(data: { id: number; status: string }) {
   const fixedData = {
     id: data.id,
     status: data.status.toLowerCase(),
@@ -66,20 +66,11 @@ export async function changeStatus(data: {
 
   console.log("SENDING:", fixedData);
 
-  const res = await fetch("http://127.0.0.1:5000/status", {
+  const res = await fetch(`${API_BASE}/status`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(fixedData),
   });
 
-  const text = await res.text();
-  console.log("RESPONSE:", text);
-
-  if (!res.ok) {
-    throw new Error(text);
-  }
-
-  return text;
+  return handleResponse(res);
 }

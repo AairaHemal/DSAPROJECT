@@ -137,6 +137,50 @@ int main() {
         return crow::response(401, "Invalid credentials");
     });
 
+    // ───────────── SIGNUP ─────────────
+CROW_ROUTE(app, "/signup").methods("POST"_method)
+([](const crow::request& req){
+    auto body = crow::json::load(req.body);
+
+    if (!body)
+        return crow::response(400, "Invalid JSON");
+
+    string name     = body["name"].s();
+    string email    = body["email"].s();
+    string password = body["password"].s();
+
+    // Check if email already exists
+    for(int i = 0; i < user_count; i++){
+        if(users[i].active && users[i].email == email){
+            return crow::response(409, "Email already registered");
+        }
+    }
+
+    // Check capacity
+    if(user_count >= MAX_USERS)
+        return crow::response(400, "User limit reached");
+
+    // Find next free slot
+    for(int i = 0; i < MAX_USERS; i++){
+        if(!users[i].active){
+            users[i].name     = name;
+            users[i].email    = email;
+            users[i].password = password;
+            users[i].role     = "client";   // new signups are always clients
+            users[i].active   = true;
+            user_count++;
+
+            crow::json::wvalue res;
+            res["name"] = users[i].name;
+            res["role"] = users[i].role;
+
+            return crow::response(res);
+        }
+    }
+
+    return crow::response(500, "Server error");
+});
+
     // ───────────── GET DOCUMENTS ─────────────
     CROW_ROUTE(app, "/documents")
 ([](){

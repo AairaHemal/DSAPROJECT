@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
-import { login } from "@/lib/api";
+import { login, signup } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -26,16 +26,26 @@ const Newlogin = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (mode === "signup") {
-      toast.success("Signup not connected to backend yet!");
-      setMode("login");
-      return;
-    }
-
     setLoading(true);
 
     try {
+      // ─────────── SIGNUP ───────────
+      if (mode === "signup") {
+        if (!name.trim()) {
+          toast.error("Please enter your full name");
+          setLoading(false);
+          return;
+        }
+
+        const data = await signup(name, email, password);
+
+        setUser({ name: data.name, email, role: data.role });
+        toast.success("Account created! Welcome, " + data.name);
+        navigate("/dashboard");
+        return;
+      }
+
+      // ─────────── LOGIN ───────────
       const res = await login(email, password);
 
       if (!res || !res.name || !res.role) {
@@ -53,11 +63,7 @@ const Newlogin = () => {
         );
       }
 
-      const userData = {
-        name: res.name,
-        email,
-        role: res.role,
-      };
+      const userData = { name: res.name, email, role: res.role };
 
       setUser(userData);
       toast.success("Logged in successfully!");
@@ -67,9 +73,10 @@ const Newlogin = () => {
       } else {
         navigate("/dashboard");
       }
-    } catch (err) {
+
+    } catch (err: any) {
       console.error(err);
-      toast.error("Invalid credentials");
+      toast.error(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -127,6 +134,7 @@ const Newlogin = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="bg-white/10 text-white"
+                    required
                   />
                 )}
 
@@ -136,6 +144,7 @@ const Newlogin = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="bg-white/10 text-white"
+                  required
                 />
 
                 <Input
@@ -144,10 +153,15 @@ const Newlogin = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="bg-white/10 text-white"
+                  required
                 />
 
-                <Button className="w-full">
-                  {loading ? "Loading..." : "Continue"}
+                <Button className="w-full" disabled={loading}>
+                  {loading
+                    ? "Please wait..."
+                    : mode === "signup"
+                    ? "Create Account"
+                    : "Continue"}
                 </Button>
               </form>
             </motion.div>
@@ -179,6 +193,7 @@ const Newlogin = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="bg-white/10 text-white"
+                  required
                 />
 
                 <Input
@@ -187,9 +202,10 @@ const Newlogin = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="bg-white/10 text-white"
+                  required
                 />
 
-                <Button className="w-full">
+                <Button className="w-full" disabled={loading}>
                   {loading ? "Loading..." : "Login"}
                 </Button>
               </form>
